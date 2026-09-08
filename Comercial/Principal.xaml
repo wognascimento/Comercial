@@ -24,27 +24,39 @@
             -->
         <telerik:RadMenu Grid.Row="0" >
             <telerik:RadMenuItem Header="Cadastro">
-                    <telerik:RadMenuItem Header="Família" Click="OnAbrirCadastroFamiliaClick" />
-                    <telerik:RadMenuItem Header="Cliente" Click="OnAbrirCadastroClienteClick" />
-                    <telerik:RadMenuItem Header="Descrição" Click="OnAbrirCadastroDescricaoClick"/>
-                    <telerik:RadMenuItem Header="Ficha de Homologação" Click="OnAbrirCadastroHomologacaoComercialClick" />
-                </telerik:RadMenuItem>
+                <telerik:RadMenuItem Header="Família" Click="OnAbrirCadastroFamiliaClick" />
+                <telerik:RadMenuItem Header="Cliente" Click="OnAbrirCadastroClienteClick" />
+                <telerik:RadMenuItem Header="Descrição" Click="OnAbrirCadastroDescricaoClick"/>
+                <telerik:RadMenuItem Header="Ficha de Homologação" Click="OnAbrirCadastroHomologacaoComercialClick" />
+            </telerik:RadMenuItem>
 
-                <telerik:RadMenuItem Header="Proposta">
-                    <telerik:RadMenuItem Header="Quantitativo" Click="OnAbrirQuadroQuantitativoClick" />
-                    <telerik:RadMenuItem Header="Revisão" Click="OnAbrirQuadroRevisaoClick"/>
-                    <telerik:RadMenuItem Header="Fecha/Memorial" Click="OnAbrirQuadroFechaClick" />
+            <telerik:RadMenuItem Header="Proposta">
+                <telerik:RadMenuItem Header="Quantitativo" Click="OnAbrirQuadroQuantitativoClick" />
+                <telerik:RadMenuItem Header="Revisão" Click="OnAbrirQuadroRevisaoClick"/>
+                <telerik:RadMenuItem Header="Fecha/Memorial" Click="OnAbrirQuadroFechaClick" />
+            </telerik:RadMenuItem>
+
+            <telerik:RadMenuItem Header="Tabela Fecha" Click="OnAbrirTabelaFechaClick" />
+            <telerik:RadMenuItem Header="Aprovados" Click="OnAbrirAprovadosClick" />
+
+            <telerik:RadMenuItem Header="Consulta">
+                <telerik:RadMenuItem Header="Todas as Descrições" Click="OnAbrirTodasDescricoesClick" />
+                <telerik:RadMenuItem Header="Prazo" Click="OnAbrirPrazosClick" />
+                <telerik:RadMenuItem Header="Dimensões mais Pedidas em Revisão" Click="OnExportarDimensoesMaisPedidasRevisaoClick" />
+                <telerik:RadMenuItem Header="Produtos em Negociação" Click="OnExportarProdutosEmNegociacaoClick" />
+                <telerik:RadMenuItem Header="Release" Click="OnExportarReleaseClick" />
+                <telerik:RadMenuItem Header="Histórico">
+                    <telerik:RadMenuItem Header="Por Cliente" Click="OnExportarHistoricoPorClienteClick" />
+                    <telerik:RadMenuItem Header="Por Tema" Click="OnExportarHistoricoPorTemaClick" />
+                    
                 </telerik:RadMenuItem>
-                
-                <telerik:RadMenuItem Header="Consulta">
-                    <telerik:RadMenuItem Header="Todas as Descrições" Click="OnAbrirTodasDescricoesClick" />
-                </telerik:RadMenuItem>
+            </telerik:RadMenuItem>
                 
                 
-                <telerik:RadMenuItem Header="Outros" >
-                    <telerik:RadMenuItem Header="Atualizar Sistema" Click="OnAtualizarSistemaClick" />
-                    <telerik:RadMenuItem Header="Sobre" Click="OnSobreSistemaClick" />
-                </telerik:RadMenuItem>
+            <telerik:RadMenuItem Header="Outros" >
+                <telerik:RadMenuItem Header="Atualizar Sistema" Click="OnAtualizarSistemaClick" />
+                <telerik:RadMenuItem Header="Sobre" Click="OnSobreSistemaClick" />
+            </telerik:RadMenuItem>
                 
             </telerik:RadMenu>
        

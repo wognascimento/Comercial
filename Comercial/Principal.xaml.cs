@@ -1,5 +1,6 @@
 ﻿using BibliotecasSIG;
 using Comercial.DataBase;
+using Comercial.Services;
 using Comercial.Views.CadastroCliente;
 using Comercial.Views.Consulta;
 using Comercial.Views.Proposta;
@@ -12,6 +13,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Telerik.Windows.Controls;
 
 namespace Comercial
@@ -200,6 +202,84 @@ namespace Comercial
         private void OnAbrirTodasDescricoesClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
         {
             AbrirFormularioDinamico(typeof(TodasDescricoes), "TODAS AS DESCRIÇÕES");
+        }
+
+        private void OnAbrirPrazosClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            AbrirFormularioDinamico(typeof(Prazos), "PRAZOS");
+        }
+
+        private async void OnExportarDimensoesMaisPedidasRevisaoClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            await ExportarConsultaHistoricoAsync(
+                "SELECT * FROM comercial.proposta_dimensoes_mais_usadas;",
+                "DIMENSOES_MAIS_PEDIDAS_EM_REVISAO");
+        }
+
+        private async void OnExportarProdutosEmNegociacaoClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            await ExportarConsultaHistoricoAsync(
+                "SELECT * FROM comercial.qry_produtos_em_negociacao;",
+                "PRODUTOS_EM_NEGOCIACAO");
+        }
+
+        private async void OnExportarReleaseClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            await ExportarConsultaHistoricoAsync(
+                "SELECT * FROM producao.view_release;",
+                "RELEASE");
+        }
+
+        private async void OnExportarHistoricoPorClienteClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            await ExportarConsultaHistoricoAsync(
+                "SELECT * FROM comercial.qry_briefing_historico_cliente;",
+                "HISTORICO_POR_CLIENTE");
+        }
+
+        private async void OnExportarHistoricoPorTemaClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            await ExportarConsultaHistoricoAsync(
+                "SELECT * FROM comercial.qry_aprovados_historico_tema;",
+                "HISTORICO_POR_TEMA");
+        }
+
+        private void OnAbrirAprovadosClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            AbrirFormularioDinamico(typeof(Aprovados), "APROVADOS");
+        }
+
+        private void OnAbrirTabelaFechaClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            AbrirFormularioDinamico(typeof(TabelaFecha), "TABELA FECHA");
+        }
+
+        private static async Task ExportarConsultaHistoricoAsync(string sql, string nomeArquivoBase)
+        {
+            try
+            {
+                Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+                var service = new ConsultaExcelExportService();
+                var caminho = await service.ExportarQueryAsync(sql, nomeArquivoBase);
+
+                MessageBox.Show(
+                    $"Arquivo gerado com sucesso.\n\n{caminho}",
+                    "Exportação para Excel",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Não foi possível exportar a consulta.\n\n{ex.Message}",
+                    "Exportação para Excel",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+            }
         }
 
         private void OnAlterarUsuarioClick(object sender, RoutedEventArgs e)
