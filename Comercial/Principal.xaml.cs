@@ -34,6 +34,25 @@ namespace Comercial
             txtDataBase.Text = BaseSettings.Database;
 
             Loaded += async (s, e) => await InitializeAsync();
+            Closing += (_, e) =>
+            {
+                foreach (var pane in radDocking.Panes)
+                    if (pane.Content is Briefing briefing && !briefing.PodeFechar())
+                    {
+                        e.Cancel = true;
+                        break;
+                    }
+            };
+        }
+
+        private void OnPreviewCloseBriefing(object sender, Telerik.Windows.Controls.Docking.StateChangeEventArgs e)
+        {
+            foreach (var pane in e.Panes)
+                if (pane.Content is Briefing briefing && !briefing.PodeFechar())
+                {
+                    e.Handled = true;
+                    break;
+                }
         }
 
         private async Task InitializeAsync()
@@ -242,6 +261,11 @@ namespace Comercial
             await ExportarConsultaHistoricoAsync(
                 "SELECT * FROM comercial.qry_aprovados_historico_tema;",
                 "HISTORICO_POR_TEMA");
+        }
+
+        private void OnAbrirBriefingClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            AbrirFormularioDinamico(typeof(Briefing), "BRIEFING");
         }
 
         private void OnAbrirAprovadosClick(object sender, Telerik.Windows.RadRoutedEventArgs e)

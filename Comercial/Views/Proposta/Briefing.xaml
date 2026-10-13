@@ -1,0 +1,40 @@
+<UserControl x:Class="Comercial.Views.Proposta.Briefing"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+             Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+             Loaded="OnLoaded" PreviewKeyDown="OnPreviewKeyDown">
+    <Grid x:Name="Root" Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <WrapPanel Margin="0,0,0,8">
+            <StackPanel Margin="0,0,12,4">
+                <TextBlock Text="Cliente" Margin="0,0,0,4"/>
+                <telerik:RadComboBox x:Name="Clientes" Width="330" Height="28"
+                    DisplayMemberPath="Descricao" IsEditable="True" IsFilteringEnabled="True"
+                    TextSearchMode="Contains" SelectionChanged="OnClienteChanged"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,12,4">
+                <TextBlock Text="Briefing" Margin="0,0,0,4"/>
+                <telerik:RadComboBox x:Name="Briefings" Width="240" Height="28"
+                    DisplayMemberPath="Descricao" SelectionChanged="OnBriefingChanged"/>
+            </StackPanel>
+            <Button x:Name="Salvar" Width="34" Height="30" Margin="0,16,6,0"
+                    ToolTip="Salvar briefing" Click="OnSalvar" IsEnabled="False">
+                <Image Source="/Comercial;component/icones/icons8-salvar-40.png" Width="22" Height="22"/>
+            </Button>
+            <Button Width="34" Height="30" Margin="0,16,6,0" ToolTip="Recarregar"
+                    Click="OnRecarregar">
+                <TextBlock Text="↻" FontSize="22" VerticalAlignment="Center"/>
+            </Button>
+        </WrapPanel>
+        <TextBlock x:Name="Titulo" Grid.Row="1" FontSize="16" FontWeight="SemiBold"
+                   Text="Briefing" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <telerik:RadTabControl x:Name="Abas" Grid.Row="2" IsEnabled="False"/>
+        <TextBlock x:Name="Status" Grid.Row="3" Margin="0,6,0,0" TextWrapping="Wrap"/>
+    </Grid>
+</UserControl>

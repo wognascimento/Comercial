@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Comercial" xmlns:syncfusion="http://schemas.syncfusion.com/wpf"
+        xmlns:local="clr-namespace:Comercial" xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
         mc:Ignorable="d"
         Title="SISTEMA INTEGRADO DE GERENCIAMENTO - COMERCIAL" 
         Height="450" Width="800">
@@ -14,26 +14,25 @@
             <RowDefinition/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <syncfusion:MenuAdv 
+        <telerik:RadMenu 
             Grid.Row="0" 
             ScrollViewer.HorizontalScrollBarVisibility="Visible" 
-            PopUpAnimationType="Slide" 
             VerticalAlignment="Center" 
             VerticalContentAlignment="Center">
 
-            <syncfusion:MenuItemAdv Header="Proposta">
-                <syncfusion:MenuItemAdv Header="Apresentação Power Point" Click="OnApresentcaoPPTClick"/>
-            </syncfusion:MenuItemAdv>
+            <telerik:RadMenuItem Header="Proposta">
+                <telerik:RadMenuItem Header="Apresentação Power Point" Click="OnApresentcaoPPTClick"/>
+            </telerik:RadMenuItem>
 
-        </syncfusion:MenuAdv>
+        </telerik:RadMenu>
 
-        <syncfusion:DocumentContainer 
-            Name="_mdi" 
-            Grid.Row="1" 
-            EnableAutoScroll="True"
-            Mode="TDI"
-            CloseButtonClick="_mdi_CloseButtonClick"
-            CloseAllTabs="_mdi_CloseAllTabs"/>
+        <telerik:RadDocking x:Name="radDocking" Grid.Row="1" HasDocumentHost="True" Close="OnPaneClose">
+            <telerik:RadDocking.DocumentHost>
+                <telerik:RadSplitContainer>
+                    <telerik:RadPaneGroup x:Name="documentGroup" IsContentPreserved="True"/>
+                </telerik:RadSplitContainer>
+            </telerik:RadDocking.DocumentHost>
+        </telerik:RadDocking>
 
         <StatusBar Grid.Row="2">
             <ItemsControl.ItemsPanel>
@@ -56,7 +55,7 @@
                 <TextBlock x:Name="txtUsername"/>
             </StatusBarItem>
             <StatusBarItem Grid.Column="2">
-                <syncfusion:SfLinearProgressBar x:Name="PbLoading" Height="20" Progress="80" Width="100" IsIndeterminate="True" Visibility="Hidden"/>
+                <telerik:RadProgressBar x:Name="PbLoading" Height="20" Value="80" Width="100" IsIndeterminate="True" Visibility="Hidden"/>
             </StatusBarItem>
             <StatusBarItem Grid.Column="3">
                 <Image Source="/icones/configuracao-de-dados-windows-metro-16.png" Width="16" Height="16" MouseDown="Image_MouseDown"/>

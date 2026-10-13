@@ -11,7 +11,6 @@ using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Packaging;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Syncfusion.Presentation;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
@@ -1009,50 +1008,24 @@ public partial class PropostaQuadroPreco : UserControl
             {
                 using var context = new NpgsqlConnection(BaseSettings.ConnectionString);
                 Application.Current.Dispatcher.Invoke(() => { Mouse.OverrideCursor = Cursors.Wait; });
-                IPresentation presentation = Syncfusion.Presentation.Presentation.Open(BaseSettings.ResolveModeloPath("MODELO-PADRAO.pptx"));
-                IMasterSlide slideMaster = presentation.Masters.First(x=>x.Name.Equals("pre-proposta")); // Use o índice apropriado
-
+                using var presentation = new PowerPointTemplate(BaseSettings.ResolveModeloPath("MODELO-PADRAO.pptx"));
                 foreach (var tema in vm.PropostaBriefingTemas)
                 {
-                    ILayoutSlide layoutSlide = slideMaster.LayoutSlides.First(x => x.Name.Equals("inicio"));
-
-                    ISlide slide = presentation.Slides.Add(layoutSlide);
-
-                    IShape textBoxShapeTema = (IShape)slide.Shapes[0];
-                    textBoxShapeTema.TextBody.Paragraphs.Clear();
-                    IParagraph paragraph = textBoxShapeTema.TextBody.AddParagraph();
-                    paragraph.AddTextPart(tema.temas);
-                    //paragraph.Text = tema.temas;
-
-                    IShape textBoxShapeShop = (IShape)slide.Shapes[1];
-                    textBoxShapeShop.TextBody.Paragraphs.Clear();
-                    IParagraph paragraphShop = textBoxShapeShop.TextBody.AddParagraph();
-                    paragraphShop.AddTextPart(vm.SelectedBriefing.nome);
-                    //paragraphShop.Text = vm.SelectedBriefing.nome;
-
+                    var slide = presentation.AddSlide("inicio");
+                    PowerPointTemplate.SetText(slide, 0, tema.temas);
+                    PowerPointTemplate.SetText(slide, 1, vm.SelectedBriefing.nome);
                     await vm.CarregarItensPropostaAsync(vm.SelectedBriefing.codbriefing, tema.idtema);
-                    
                     foreach (var item in vm.ItensProposta)
                     {
-                        ILayoutSlide lSItem = slideMaster.LayoutSlides.First(x => x.Name.Equals("item"));
-                        ISlide sItem = presentation.Slides.Add(lSItem);
-                        IShape tBSItem = (IShape)sItem.Shapes[0];
-                        tBSItem.TextBody.Paragraphs.Clear();
-                        IParagraph pItem = tBSItem.TextBody.AddParagraph();
-                        pItem.AddTextPart($@"{item.localitem} - {item.descricaocomercial}");
-                        //pItem.Text = $@"{item.localitem} - {item.descricaocomercial}";
+                        var itemSlide = presentation.AddSlide("item");
+                        PowerPointTemplate.SetText(itemSlide, 0, $"{item.localitem} - {item.descricaocomercial}");
                     }
-               
                     vm.ItensProposta = [];
                 }
-                presentation.Slides.Add(slideMaster.LayoutSlides.First(x => x.Name.Equals("informacao")));
-                presentation.Slides.Add(slideMaster.LayoutSlides.First(x => x.Name.Equals("encerramento")));
-
+                presentation.AddSlide("informacao");
+                presentation.AddSlide("encerramento");
                 string destino = BaseSettings.ResolveImpressosPath($"ESQUELETO-PRE-PROPOSTA-{vm.SelectedBriefing.sigla}.pptx");
                 presentation.Save(destino);
-                presentation.Close();
-
-                //CorrigirIdiomaPpt($@"{BaseSettings.CaminhoSistema}Impressos\ESQUELETO-PRE-PROPOSTA-{vm.SelectedBriefing.sigla}.pptx");
 
                 Application.Current.Dispatcher.Invoke(() => { Mouse.OverrideCursor = null; });
                 MessageBox.Show("APRENTAÇÃO PPT GERADA COM SUCESSO!!!");

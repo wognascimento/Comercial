@@ -19,8 +19,6 @@ public partial class App : Application
 
         StyleManager.ApplicationTheme = new Office2016Theme();
 
-        if (!string.IsNullOrWhiteSpace(settings.SyncfusionLicense))
-            Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(settings.SyncfusionLicense);
 
         LocalizationManager.Manager = new LocalizationManager()
         {

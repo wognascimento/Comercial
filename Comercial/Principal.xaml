@@ -31,6 +31,7 @@
             </telerik:RadMenuItem>
 
             <telerik:RadMenuItem Header="Proposta">
+                <telerik:RadMenuItem Header="Briefing" Click="OnAbrirBriefingClick" />
                 <telerik:RadMenuItem Header="Quantitativo" Click="OnAbrirQuadroQuantitativoClick" />
                 <telerik:RadMenuItem Header="Revisão" Click="OnAbrirQuadroRevisaoClick"/>
                 <telerik:RadMenuItem Header="Fecha/Memorial" Click="OnAbrirQuadroFechaClick" />
@@ -63,7 +64,7 @@
 
         <!-- RadDocking como container MDI -->
         <telerik:RadDocking Grid.Row="1" x:Name="radDocking"
-                    HasDocumentHost="True">
+                    HasDocumentHost="True" PreviewClose="OnPreviewCloseBriefing">
             <telerik:RadDocking.DocumentHost>
                 <telerik:RadSplitContainer>
                     <telerik:RadPaneGroup x:Name="documentGroup"/>

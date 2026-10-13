@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Syncfusion.PMML;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Comercial.DataBase.Models

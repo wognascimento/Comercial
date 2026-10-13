@@ -11,7 +11,6 @@ public sealed class DataBaseSettings
     private const string EnvDatabase = "COMERCIAL_DB_NAME";
     private const string EnvUsername = "COMERCIAL_DB_USER";
     private const string EnvPassword = "COMERCIAL_DB_PASSWORD";
-    private const string EnvSyncfusionLicense = "COMERCIAL_SYNCFUSION_LICENSE";
 
     public string? Host { get; set; }
     public string? Database { get; set; }
@@ -21,7 +20,6 @@ public sealed class DataBaseSettings
     public NameValueCollection? AppSetting { get; set; }
     public string CaminhoSistema { get; set; } = @"C:\SIG\Comercial S.I.G\";
     public string? UpdateInfoUrl { get; set; }
-    public string? SyncfusionLicense { get; set; }
     public static DataBaseSettings Instance => instance;
 
     public void LoadFromConfiguration()
@@ -34,7 +32,6 @@ public sealed class DataBaseSettings
         Password = ReadSetting("Password", EnvPassword, null);
         CaminhoSistema = ReadSetting("SystemPath", null, CaminhoSistema);
         UpdateInfoUrl = ReadSetting("UpdateInfoUrl", null, "http://192.168.0.49/downloads/comercial/version.json");
-        SyncfusionLicense = ReadSetting("SyncfusionLicense", EnvSyncfusionLicense, null);
 
         RefreshConnectionString();
     }
