@@ -277,21 +277,18 @@ public partial class CadastroClienteViewModel : ObservableObject
 
         using var db = DbConnectionFactory.Create();
         var termo = Pesquisa.Trim();
-        var termoContem = $"%{termo}%";
         var data = (await db.QueryAsync<ClienteModel>(
             @"SELECT *
               FROM comercial.clientes
-              WHERE COALESCE(nome, '') ILIKE @termoContem
+              WHERE COALESCE(nome, '') ILIKE @termo
                  OR COALESCE(sigla, '') ILIKE @termo
-                 OR COALESCE(sigla, '') ILIKE @termoContem
                  OR COALESCE(sigla_externa, '') ILIKE @termo
-                 OR COALESCE(sigla_externa, '') ILIKE @termoContem
-                 OR COALESCE(nome_fantasia, '') ILIKE @termoContem
-                 OR COALESCE(rsocial, '') ILIKE @termoContem
-                 OR COALESCE(grupo, '') ILIKE @termoContem
-                 OR COALESCE(cnpj, '') ILIKE @termoContem
+                 OR COALESCE(nome_fantasia, '') ILIKE @termo
+                 OR COALESCE(rsocial, '') ILIKE @termo
+                 OR COALESCE(grupo, '') ILIKE @termo
+                 OR COALESCE(cnpj, '') ILIKE @termo
               ORDER BY nome NULLS LAST, sigla NULLS LAST;",
-            new { termo, termoContem })).AsList();
+            new { termo })).AsList();
 
         Clientes = new ObservableCollection<ClienteResumoModel>(
             data.Select(cliente => new ClienteResumoModel

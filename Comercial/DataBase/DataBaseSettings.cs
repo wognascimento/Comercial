@@ -31,7 +31,10 @@ public sealed class DataBaseSettings
         Username = ReadSetting("Username", EnvUsername, Environment.UserName);
         Password = ReadSetting("Password", EnvPassword, null);
         CaminhoSistema = ReadSetting("SystemPath", null, CaminhoSistema);
-        UpdateInfoUrl = ReadSetting("UpdateInfoUrl", null, "http://192.168.0.49/downloads/comercial/version.json");
+        UpdateInfoUrl = ReadSetting("UpdateInfoUrl", null, "https://atualizasig.cipolatti.com.br/downloads/comercial/version.json");
+        if (string.Equals(UpdateInfoUrl?.Trim(), "http://192.168.0.49/downloads/comercial/version.json", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(UpdateInfoUrl?.Trim(), "https://192.168.0.49/downloads/comercial/version.json", StringComparison.OrdinalIgnoreCase))
+            UpdateInfoUrl = "https://atualizasig.cipolatti.com.br/downloads/comercial/version.json";
 
         RefreshConnectionString();
     }
