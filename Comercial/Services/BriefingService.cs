@@ -171,7 +171,8 @@ public sealed partial class BriefingService
                 FROM comercial.propostas WHERE codproposta = @codigo ORDER BY ordem_escolha
                 """,
             "Produtos conflitantes" => """
-                SELECT d.familia, d.descricaocomercial, m.dimensao, i.qtd, i.restritivo,
+                SELECT i.ctid::text AS _registro, i.xmin::text AS _versao, i.cod_dimensao,
+                    d.familia, d.descricaocomercial, m.dimensao, i.qtd, i.restritivo,
                     i.obs, i.alterado_por, i.data_altera
                 FROM comercial.tbl_interativos_brief i
                 LEFT JOIN comercial.proposta_dimensaodescricaocomercial m ON m.coddimensao = i.cod_dimensao

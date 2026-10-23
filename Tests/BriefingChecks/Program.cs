@@ -46,7 +46,7 @@ internal static class Program
         var configure = typeof(Briefing).GetMethod("ConfigureEditableGrid", BindingFlags.Instance | BindingFlags.NonPublic)!;
         typeof(Briefing).GetField("contacts", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(view,
             new List<BriefingService.Contato> { new("Pessoa", "Gerente", "TESTE"), new("Outra", "Diretor", "TESTE") });
-        foreach (var (area, spec) in BriefingService.AbasEditaveis)
+        foreach (var (area, spec) in BriefingService.AbasEditaveis.Where(x => x.Key != "Produtos conflitantes"))
         {
             var data = new System.Data.DataTable();
             data.Columns.Add("_registro");
@@ -72,13 +72,38 @@ internal static class Program
             if (area == "Visitantes")
                 Check(((string[])row["_cargos"]).SequenceEqual(new[] { "Diretor" }), "Cargo options change with visitor.");
         }
+        var themeGrid = (RadGridView)tabs.Items.Cast<RadTabItem>().Single(t => Equals(t.Header, "Temas escolhidos")).Content;
+        Check(themeGrid.Columns["cancelado"] is GridViewCheckBoxColumn, "Cancellation uses checkbox.");
+        var checkboxConverter = new Comercial.Converters.StringToCheckBoxConverter();
+        Check(Equals(checkboxConverter.ConvertBack(true, typeof(string), null!, System.Globalization.CultureInfo.InvariantCulture), "1"), "Checked flag persists as 1.");
+        Check(Equals(checkboxConverter.ConvertBack(false, typeof(string), null!, System.Globalization.CultureInfo.InvariantCulture), "0"), "Unchecked flag persists as 0.");
+        var products = new System.Data.DataTable();
+        foreach (var f in new[] { "_registro", "_versao", "familia", "descricaocomercial", "dimensao", "restritivo", "obs", "alterado_por" }) products.Columns.Add(f);
+        products.Columns.Add("cod_dimensao", typeof(int));
+        products.Columns.Add("qtd", typeof(double));
+        products.Columns.Add("data_altera", typeof(DateTime));
+        configure.Invoke(view, new object[] { "Produtos conflitantes", products, original });
+        var productPanel = (System.Windows.Controls.DockPanel)tabs.Items.Cast<RadTabItem>().Single(t => Equals(t.Header, "Produtos conflitantes")).Content;
+        var productGrid = productPanel.Children.OfType<RadGridView>().Single();
+        productGrid.ItemsSource = products.DefaultView;
+        Check(productPanel.Children.OfType<System.Windows.Controls.Button>().Any(), "Product search button exists.");
+        Check(!productGrid.IsReadOnly && !productGrid.CanUserInsertRows, "Products inserted through search only.");
+        Check(productGrid.Columns["descricaocomercial"].IsReadOnly && !productGrid.Columns["qtd"].IsReadOnly, "Product identity locked, quantity editable.");
+        var productRow = products.NewRow();
+        productRow["cod_dimensao"] = 123;
+        productRow["qtd"] = 1d;
+        products.Rows.Add(productRow);
+        Check(BriefingService.LinhaAlterada(productRow, BriefingService.AbasEditaveis["Produtos conflitantes"].Fields), "New product tracked for Save.");
+        products.AcceptChanges();
+        productRow["qtd"] = 2d;
+        Check(BriefingService.LinhaAlterada(productRow, BriefingService.AbasEditaveis["Produtos conflitantes"].Fields), "Product quantity change tracked.");
         var output = Path.Combine(AppContext.BaseDirectory, "previews");
         Directory.CreateDirectory(output);
         var host = new Window { Content = view, Width = 1200, Height = 720,
             Left = -20000, Top = -20000, ShowInTaskbar = false, ShowActivated = false,
             WindowStyle = WindowStyle.None };
         host.Show();
-        foreach (var area in BriefingService.AbasEditaveis.Keys)
+        foreach (var area in BriefingService.AbasEditaveis.Keys.Where(a => a != "Produtos conflitantes"))
         {
             var tab = tabs.Items.Cast<RadTabItem>().Single(t => Equals(t.Header, area));
             tabs.SelectedItem = tab;

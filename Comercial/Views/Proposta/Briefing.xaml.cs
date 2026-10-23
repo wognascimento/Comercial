@@ -97,7 +97,17 @@ public partial class Briefing : UserControl
                 ClipboardCopyMode = Telerik.Windows.Controls.GridViewClipboardCopyMode.All
             };
             related.Add(area, grid);
-            Abas.Items.Add(new RadTabItem { Header = area, Content = grid });
+            if (area == "Produtos conflitantes")
+            {
+                var panel = new DockPanel();
+                var add = new Button { Content = "+", ToolTip = "Adicionar produto pela busca de descrição comercial", Width = 34, Height = 30, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(4) };
+                add.Click += OnAdicionarProduto;
+                DockPanel.SetDock(add, Dock.Top);
+                panel.Children.Add(add);
+                panel.Children.Add(grid);
+                Abas.Items.Add(new RadTabItem { Header = area, Content = panel });
+            }
+            else Abas.Items.Add(new RadTabItem { Header = area, Content = grid });
         }
         Abas.Items.Add(new RadTabItem { Header = "Locais Shopping", Content = locaisShopping });
         Abas.SelectedIndex = 0;
@@ -109,7 +119,7 @@ public partial class Briefing : UserControl
         grid.AutoGenerateColumns = false;
         grid.Columns.Clear();
         grid.IsReadOnly = false;
-        grid.CanUserInsertRows = true;
+        grid.CanUserInsertRows = area != "Produtos conflitantes";
         grid.CanUserDeleteRows = false;
         // Telerik requires Flat rendering to display the insert row at the bottom.
         grid.GroupRenderMode = Telerik.Windows.Controls.GridView.GroupRenderMode.Flat;
@@ -133,7 +143,10 @@ public partial class Briefing : UserControl
             };
         }
         table.AcceptChanges();
-        foreach (var field in BriefingService.AbasEditaveis[area].Fields.Where(f => f != "idtema"))
+        var fields = area == "Produtos conflitantes"
+            ? new[] { "familia", "descricaocomercial", "dimensao", "qtd", "restritivo", "obs", "alterado_por", "data_altera" }
+            : BriefingService.AbasEditaveis[area].Fields.Where(f => f != "idtema");
+        foreach (var field in fields)
         {
             var binding = new Binding(field) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged, ValidatesOnExceptions = true };
             Telerik.Windows.Controls.GridViewColumn column;
@@ -154,12 +167,51 @@ public partial class Briefing : UserControl
                 };
                 column = combo;
             }
+            else if (field is "cancelado" or "restritivo")
+            {
+                binding.Converter = new StringToCheckBoxConverter();
+                column = new GridViewCheckBoxColumn { DataMemberBinding = binding, IsThreeState = false };
+            }
             else column = new GridViewDataColumn { DataMemberBinding = binding };
+            if (area == "Produtos conflitantes" && field is not ("qtd" or "restritivo" or "obs")) column.IsReadOnly = true;
             column.Header = field;
             column.UniqueName = field;
             column.MinWidth = 120;
             grid.Columns.Add(column);
         }
+    }
+
+    private void OnAdicionarProduto(object sender, RoutedEventArgs e)
+    {
+        if (busy || current == null || !editableTables.TryGetValue("Produtos conflitantes", out var table)) return;
+        var grid = related["Produtos conflitantes"];
+        if (!grid.CommitEdit()) return;
+        var search = new Comercial.Utils.BuscaDescricaoComercial();
+        var window = new Window
+        {
+            Title = "Adicionar produto conflitante", Content = search,
+            Width = 1000, Height = 600, Owner = Window.GetWindow(this),
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        search.ItemSelecionado += item =>
+        {
+            var existing = table.DefaultView.Cast<DataRowView>().FirstOrDefault(r =>
+                !r.Row.IsNull("cod_dimensao") && Convert.ToInt64(r["cod_dimensao"]) == item.coddimensao);
+            if (existing != null) { grid.SelectedItem = existing; grid.ScrollIntoView(existing); return; }
+            var row = table.NewRow();
+            row["cod_dimensao"] = item.coddimensao;
+            row["familia"] = (object?)item.familia ?? DBNull.Value;
+            row["descricaocomercial"] = (object?)item.descricaocomercial ?? DBNull.Value;
+            row["dimensao"] = (object?)item.dimensao ?? DBNull.Value;
+            row["qtd"] = 1d;
+            row["restritivo"] = "0";
+            table.Rows.Add(row);
+            var added = table.DefaultView.Cast<DataRowView>().Single(r => ReferenceEquals(r.Row, row));
+            grid.SelectedItem = added;
+            grid.ScrollIntoView(added);
+            Status.Text = "Produto adicionado. Clique em Salvar para gravar o briefing.";
+        };
+        window.ShowDialog();
     }
 
     private FrameworkElement MakeEditor(BriefingCampo field)
@@ -345,6 +397,36 @@ public partial class Briefing : UserControl
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.F5) { e.Handled = true; OnRecarregar(sender, e); }
+    }
+
+    private void OnRelatorios(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            button.ContextMenu.PlacementTarget = button;
+            button.ContextMenu.IsOpen = true;
+        }
+    }
+
+    private async void OnImprimirRelatorio(object sender, RoutedEventArgs e)
+    {
+        if (current == null || busy) return;
+        foreach (var area in editableTables.Keys) if (!related[area].CommitEdit()) return;
+        if (Dirty)
+        {
+            MessageBox.Show("Salve ou descarte as alterações antes de imprimir o briefing.", "Relatórios", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var tipo = Enum.Parse<RelatorioBriefing>((string)((MenuItem)sender).Tag);
+        var codigo = current.codbriefing;
+        await RunAsync(async () =>
+        {
+            var model = await service.ObterAsync(codigo);
+            var sections = await new BriefingRelatoriosService().CarregarAsync(tipo, model);
+            var document = BriefingRelatorios.Criar(tipo, model, sections);
+            BriefingRelatorios.Mostrar(Window.GetWindow(this), document, $"{((MenuItem)sender).Header} - {model.sigla}");
+            Status.Text = "Relatório aberto para visualização e impressão.";
+        });
     }
 
     private async Task RunAsync(Func<Task> action)

@@ -32,8 +32,18 @@
                 <TextBlock Text="↻" FontSize="22" VerticalAlignment="Center"/>
             </Button>
         </WrapPanel>
+        <Button Grid.Row="1" HorizontalAlignment="Right" Width="34" Height="30" ToolTip="Relatórios do Briefing" Click="OnRelatorios">
+            <Image Source="/Comercial;component/icones/icons8-impressão-40.png" Width="22" Height="22"/>
+            <Button.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Briefing" Tag="Briefing" Click="OnImprimirRelatorio"/>
+                    <MenuItem Header="Histórico anos anteriores / Memorial Corrigido" Tag="Historico" Click="OnImprimirRelatorio"/>
+                    <MenuItem Header="Confidencial" Tag="Confidencial" Click="OnImprimirRelatorio"/>
+                </ContextMenu>
+            </Button.ContextMenu>
+        </Button>
         <TextBlock x:Name="Titulo" Grid.Row="1" FontSize="16" FontWeight="SemiBold"
-                   Text="Briefing" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                   Text="Briefing" TextWrapping="Wrap" Margin="0,0,44,8"/>
         <telerik:RadTabControl x:Name="Abas" Grid.Row="2" IsEnabled="False"/>
         <TextBlock x:Name="Status" Grid.Row="3" Margin="0,6,0,0" TextWrapping="Wrap"/>
     </Grid>

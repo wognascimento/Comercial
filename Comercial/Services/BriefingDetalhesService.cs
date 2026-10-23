@@ -36,6 +36,7 @@ public sealed partial class BriefingService
         {
             ["Atendentes"] = ("t_atendentes_briefing", "codbriefing", ["nome_atendente"]),
             ["Visitantes"] = ("t_briefing_visitante", "codbriefing", ["visitante", "cargo"]),
+            ["Produtos conflitantes"] = ("tbl_interativos_brief", "cod_brief", ["cod_dimensao", "qtd", "restritivo", "obs"]),
             ["Temas escolhidos"] = ("propostas", "codproposta", ["ordem_escolha", "tema_escolhido", "sugerido_por", "resp_tema", "cancelado", "mot_cancela", "status", "chance", "data_pedido", "idtema"])
         };
 
@@ -59,10 +60,19 @@ public sealed partial class BriefingService
                 if (!LinhaAlterada(row, spec.Fields)) continue;
                 var added = row.RowState == DataRowState.Added;
                 int? selectedTheme = null;
-                var required = area == "Atendentes" ? "nome_atendente" : area == "Visitantes" ? "visitante" : "tema_escolhido";
+                var product = area == "Produtos conflitantes";
+                var required = product ? "cod_dimensao" : area == "Atendentes" ? "nome_atendente" : area == "Visitantes" ? "visitante" : "tema_escolhido";
                 if (string.IsNullOrWhiteSpace(Convert.ToString(row[required])))
                     throw new InvalidOperationException($"{area}: informe {required} ou cancele a linha vazia com ESC.");
                 var fields = spec.Fields.Where(f => added ? !row.IsNull(f) : !Equals(row[f], row[f, DataRowVersion.Original])).ToList();
+                if (product)
+                {
+                    if (!await db.ExecuteScalarAsync<bool>("SELECT EXISTS(SELECT 1 FROM comercial.proposta_dimensaodescricaocomercial WHERE coddimensao=@codigo)",
+                        new { codigo = Convert.ToInt32(row["cod_dimensao"]) }, transaction))
+                        throw new InvalidOperationException("Selecione um produto válido na busca de descrição comercial.");
+                    if (row.IsNull("qtd") || Convert.ToDouble(row["qtd"]) < 0 || !double.IsFinite(Convert.ToDouble(row["qtd"])))
+                        throw new InvalidOperationException("Informe uma quantidade válida, maior ou igual a zero.");
+                }
                 if (area == "Atendentes" && !await db.ExecuteScalarAsync<bool>(
                     "SELECT EXISTS(SELECT 1 FROM comercial.t_atendentes WHERE nome_atendente=@nome)",
                     new { nome = row[required] }, transaction))
@@ -98,20 +108,20 @@ public sealed partial class BriefingService
                     var value = row.IsNull(field) ? null : row[field];
                     if (field == "idtema" && selectedTheme.HasValue) value = selectedTheme.Value;
                     if (value is DateTime date) value = date.ToUniversalTime();
-                    p.Add(field, value, field == "chance" ? DbType.Double : field == "idtema" ? DbType.Int32 :
+                    p.Add(field, value, field is "chance" or "qtd" ? DbType.Double : field is "idtema" or "cod_dimensao" ? DbType.Int32 :
                         field == "data_pedido" ? DbType.DateTime : DbType.String);
                 }
                 p.Add("parent", parent.codbriefing);
                 p.Add("sigla", parent.sigla);
                 p.Add("usuario", DataBaseSettings.Instance.Username);
-                p.Add("agora", DateTime.UtcNow);
+                p.Add("agora", product ? DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Unspecified) : DateTime.UtcNow);
                 string sql;
                 if (added)
                 {
                     var names = fields.Append(spec.Parent).ToList();
                     var values = fields.Select(f => "@" + f).Append("@parent").ToList();
-                    if (area != "Visitantes") { names.Add("sigla"); values.Add("@sigla"); }
-                    if (area == "Temas escolhidos")
+                    if (area != "Visitantes" && !product) { names.Add("sigla"); values.Add("@sigla"); }
+                    if (area == "Temas escolhidos" || product)
                     {
                         names.AddRange(["alterado_por", "data_altera"]);
                         values.AddRange(["@usuario", "@agora"]);
@@ -123,7 +133,7 @@ public sealed partial class BriefingService
                     p.Add("identity", row["_registro", DataRowVersion.Original]);
                     p.Add("token", row["_versao", DataRowVersion.Original]);
                     var assignments = fields.Select(f => $"{f}=@{f}").ToList();
-                    if (area == "Temas escolhidos") assignments.AddRange(["alterado_por=@usuario", "data_altera=@agora"]);
+                    if (area == "Temas escolhidos" || product) assignments.AddRange(["alterado_por=@usuario", "data_altera=@agora"]);
                     sql = $"UPDATE comercial.{spec.Table} SET {string.Join(',', assignments)} WHERE ctid=CAST(@identity AS tid) AND xmin::text=@token AND {spec.Parent}=@parent";
                     if (area == "Atendentes") sql += " AND sigla=@sigla";
                 }
