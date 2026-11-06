@@ -242,6 +242,18 @@ namespace Comercial
                 "PRODUTOS_EM_NEGOCIACAO");
         }
 
+        private void OnAbrirMercadoClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            AbrirFormularioDinamico(typeof(Mercado), "MERCADO");
+        }
+
+        private async void OnExportarValoresBlocoFechaClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            await ExportarConsultaHistoricoAsync(
+                "SELECT * FROM comercial.view_valores_bloco_fecha ORDER BY ano DESC, sigla ASC, siglafecha ASC, bloco ASC, tipo_detalhe ASC;",
+                "VALORES_BLOCO_FECHA");
+        }
+
         private async void OnExportarReleaseClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
         {
             await ExportarConsultaHistoricoAsync(

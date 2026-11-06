@@ -893,7 +893,7 @@ public class ExcelQuadroPrecoService
             .SetFontName("Verdana")
             .SetFontSize(9);
 
-        _workbook.SaveAs(caminho);
+        PlainExcelExport.Save(_workbook, caminho);
     }
 
 
@@ -1432,7 +1432,7 @@ public class ExcelQuadroPrecoService
         //ws.Range("F:BM").Style.NumberFormat.Format = "#,##0.00;(#,##0.00);-";
         ws.Range($"F1:BM{linha}").Style.NumberFormat.Format = "#,##0.00;-#,##0.00;0.00";
         //ws.Columns().AdjustToContents();
-        wb.SaveAs(caminho);
+        PlainExcelExport.Save(wb, caminho);
     }
 
     private static void GerarColunaFormula(

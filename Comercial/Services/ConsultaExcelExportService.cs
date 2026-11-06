@@ -31,35 +31,13 @@ public class ConsultaExcelExportService
 
         using var workbook = new XLWorkbook();
         var worksheet = workbook.Worksheets.Add("Consulta");
-        var excelTable = worksheet.Cell(1, 1).InsertTable(table, "Dados", true);
-        excelTable.ShowAutoFilter = true;
-
-        var range = worksheet.RangeUsed();
-        if (range is not null)
-        {
-            range.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-            range.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-        }
-
-        var header = worksheet.Row(1);
-        header.Style.Font.Bold = true;
-        header.Style.Fill.BackgroundColor = XLColor.LightGray;
-
         for (var columnIndex = 0; columnIndex < table.Columns.Count; columnIndex++)
         {
-            var column = table.Columns[columnIndex];
-            var excelColumn = worksheet.Column(columnIndex + 1);
-
-            if (column.DataType == typeof(DateTime))
-                excelColumn.Style.DateFormat.Format = "dd/mm/yyyy";
-            else if (column.DataType == typeof(decimal) || column.DataType == typeof(double) || column.DataType == typeof(float))
-                excelColumn.Style.NumberFormat.Format = "#,##0.00";
-            else if (column.DataType == typeof(int) || column.DataType == typeof(long) || column.DataType == typeof(short))
-                excelColumn.Style.NumberFormat.Format = "#,##0";
+            worksheet.Cell(1, columnIndex + 1).Value = table.Columns[columnIndex].ColumnName;
         }
-
-        worksheet.Columns().AdjustToContents();
-        workbook.SaveAs(caminho);
+        if (table.Rows.Count > 0)
+            worksheet.Cell(2, 1).InsertData(table);
+        PlainExcelExport.Save(workbook, caminho);
 
         Process.Start(new ProcessStartInfo(caminho)
         {

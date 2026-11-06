@@ -41,11 +41,13 @@
             <telerik:RadMenuItem Header="Aprovados" Click="OnAbrirAprovadosClick" />
 
             <telerik:RadMenuItem Header="Consulta">
+                <telerik:RadMenuItem Header="Mercado" Click="OnAbrirMercadoClick" />
                 <telerik:RadMenuItem Header="Todas as Descrições" Click="OnAbrirTodasDescricoesClick" />
                 <telerik:RadMenuItem Header="Prazo" Click="OnAbrirPrazosClick" />
                 <telerik:RadMenuItem Header="Dimensões mais Pedidas em Revisão" Click="OnExportarDimensoesMaisPedidasRevisaoClick" />
                 <telerik:RadMenuItem Header="Produtos em Negociação" Click="OnExportarProdutosEmNegociacaoClick" />
                 <telerik:RadMenuItem Header="Release" Click="OnExportarReleaseClick" />
+                <telerik:RadMenuItem Header="Valores Bloco Fecha" Click="OnExportarValoresBlocoFechaClick" />
                 <telerik:RadMenuItem Header="Histórico">
                     <telerik:RadMenuItem Header="Por Cliente" Click="OnExportarHistoricoPorClienteClick" />
                     <telerik:RadMenuItem Header="Por Tema" Click="OnExportarHistoricoPorTemaClick" />

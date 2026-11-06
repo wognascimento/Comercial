@@ -315,7 +315,7 @@ public class QuadroPrecoExportService
         // ── salvar ────────────────────────────────────────────────────────
         
 
-        wb.SaveAs(caminho);
+        PlainExcelExport.Save(wb, caminho);
         //MessageBox.Show($"Arquivo salvo:\n{caminho}", "Exportação concluída",MessageBoxButton.OK, MessageBoxImage.Information);
     }
 

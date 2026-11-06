@@ -4,6 +4,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Markup;
 using Telerik.Windows.Controls;
+using Telerik.Windows.Controls.GridView;
+using Telerik.Windows.Data;
 
 namespace Comercial;
 
@@ -16,6 +18,10 @@ public partial class App : Application
     {
         var settings = DataBaseSettings.Instance;
         settings.LoadFromConfiguration();
+        EventManager.RegisterClassHandler(
+            typeof(RadGridView),
+            FrameworkElement.LoadedEvent,
+            new RoutedEventHandler(OnRadGridViewLoaded));
 
         StyleManager.ApplicationTheme = new Office2016Theme();
 
@@ -27,6 +33,24 @@ public partial class App : Application
 
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
+    }
+
+    private static void OnRadGridViewLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not RadGridView grid)
+            return;
+
+        grid.FilterOperatorsLoading -= OnRadGridViewFilterOperatorsLoading;
+        grid.FilterOperatorsLoading += OnRadGridViewFilterOperatorsLoading;
+    }
+
+    private static void OnRadGridViewFilterOperatorsLoading(object sender, FilterOperatorsLoadingEventArgs e)
+    {
+        if (!e.AvailableOperators.Contains(FilterOperator.Contains))
+            return;
+
+        e.DefaultOperator1 = FilterOperator.Contains;
+        e.DefaultOperator2 = FilterOperator.Contains;
     }
 
     private void OnDispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)

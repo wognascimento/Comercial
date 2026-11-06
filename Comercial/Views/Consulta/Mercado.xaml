@@ -1,0 +1,18 @@
+<UserControl x:Class="Comercial.Views.Consulta.Mercado"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+             Loaded="OnLoaded">
+    <Grid>
+        <telerik:RadGridView x:Name="mercadoGrid"
+                             AutoGenerateColumns="True"
+                             CanUserDeleteRows="False"
+                             CanUserInsertRows="False"
+                             ClipboardCopyMode="Cells, Header"
+                             GroupRenderMode="Flat"
+                             IsFilteringAllowed="True"
+                             IsReadOnly="True"
+                             SelectionMode="Extended"
+                             ShowGroupPanel="False"/>
+    </Grid>
+</UserControl>

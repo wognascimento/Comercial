@@ -6,9 +6,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-	  <Version>2.0.0.13</Version>
-	  <AssemblyVersion>2.0.0.13</AssemblyVersion>
-	  <FileVersion>2.0.0.13</FileVersion>
+	  <Version>2.0.0.14</Version>
+	  <AssemblyVersion>2.0.0.14</AssemblyVersion>
+	  <FileVersion>2.0.0.14</FileVersion>
 	  <ApplicationIcon>icones\logo-app.ico</ApplicationIcon>
   </PropertyGroup>
 
