@@ -94,7 +94,7 @@ public partial class CadastroCliente : UserControl
 
     private void OnContatoAddingNewDataItem(object sender, GridViewAddingNewEventArgs e)
     {
-        if (DataContext is not CadastroClienteViewModel vm || vm.Cliente.id_cliente <= 0 || string.IsNullOrWhiteSpace(vm.Cliente.sigla))
+        if (DataContext is not CadastroClienteViewModel vm || !vm.ClientePersistido || string.IsNullOrWhiteSpace(vm.Cliente.sigla))
         {
             MessageBox.Show("Salve o cliente com sigla antes de incluir contatos.", "Cadastro de cliente", MessageBoxButton.OK, MessageBoxImage.Warning);
             e.Cancel = true;
@@ -387,7 +387,7 @@ public partial class CadastroClienteViewModel : ObservableObject
         Cliente.respatualizacao = _baseSettings.Username;
 
         using var db = DbConnectionFactory.Create();
-        if (Cliente.id_cliente <= 0)
+        if (!ClientePersistido)
         {
             Cliente.id_cliente = await db.ExecuteScalarAsync<int>(
                 $@"INSERT INTO comercial.clientes ({ClienteColumns})
@@ -409,11 +409,17 @@ public partial class CadastroClienteViewModel : ObservableObject
         else
         {
             var siglaAnterior = _siglaCarregada;
-            await db.ExecuteAsync(
+            db.Open();
+            using var transaction = db.BeginTransaction();
+            var parameters = new DynamicParameters(Cliente);
+            parameters.Add("siglaAnterior", siglaAnterior);
+            var alterados = await db.ExecuteAsync(
                 $@"UPDATE comercial.clientes
                    SET {ClienteSetColumns}
-                   WHERE id_cliente = @id_cliente;",
-                Cliente);
+                   WHERE sigla = @siglaAnterior;",
+                parameters, transaction);
+            if (alterados != 1)
+                throw new InvalidOperationException("Cliente nao encontrado para atualizar. Recarregue o cadastro.");
 
             if (!string.IsNullOrWhiteSpace(siglaAnterior) &&
                 !string.Equals(siglaAnterior, Cliente.sigla, StringComparison.OrdinalIgnoreCase))
@@ -422,10 +428,11 @@ public partial class CadastroClienteViewModel : ObservableObject
                     @"UPDATE comercial.contatos
                       SET sigla = @novaSigla
                       WHERE sigla = @siglaAnterior;",
-                    new { novaSigla = Cliente.sigla, siglaAnterior });
+                    new { novaSigla = Cliente.sigla, siglaAnterior }, transaction);
             }
+            transaction.Commit();
 
-            var resumo = Clientes.FirstOrDefault(x => x.id_cliente == Cliente.id_cliente);
+            var resumo = Clientes.FirstOrDefault(x => x.sigla == siglaAnterior);
             if (resumo != null)
             {
                 resumo.nome = Cliente.nome;
@@ -439,7 +446,7 @@ public partial class CadastroClienteViewModel : ObservableObject
 
     public async Task CarregarContatosAsync()
     {
-        if (Cliente.id_cliente <= 0 || string.IsNullOrWhiteSpace(Cliente.sigla))
+        if (!ClientePersistido || string.IsNullOrWhiteSpace(Cliente.sigla))
         {
             Contatos = [];
             return;
@@ -465,7 +472,7 @@ public partial class CadastroClienteViewModel : ObservableObject
 
     public async Task SalvarContatoAsync(ClienteContatoModel contato)
     {
-        if (Cliente.id_cliente <= 0 || string.IsNullOrWhiteSpace(Cliente.sigla))
+        if (!ClientePersistido || string.IsNullOrWhiteSpace(Cliente.sigla))
             throw new InvalidOperationException("Salve o cliente com sigla antes de incluir contatos.");
 
         ValidarContato(contato);
@@ -589,6 +596,8 @@ public partial class CadastroClienteViewModel : ObservableObject
             contato.resp_operacoes);
     }
 
+    public bool ClientePersistido => !string.IsNullOrWhiteSpace(_siglaCarregada);
+
     private async Task CarregarClienteAtualAsync()
     {
         if (IndiceAtual < 0 || IndiceAtual >= Clientes.Count)
@@ -598,8 +607,8 @@ public partial class CadastroClienteViewModel : ObservableObject
         Cliente = await db.QueryFirstOrDefaultAsync<ClienteModel>(
             @"SELECT *
               FROM comercial.clientes
-              WHERE id_cliente = @id_cliente;",
-            new { Clientes[IndiceAtual].id_cliente }) ?? new ClienteModel();
+              WHERE sigla = @sigla;",
+            new { Clientes[IndiceAtual].sigla }) ?? new ClienteModel();
 
         _siglaCarregada = Cliente.sigla;
         await CarregarContatosAsync();
